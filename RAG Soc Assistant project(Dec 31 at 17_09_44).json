@@ -1,0 +1,338 @@
+{
+  "id": "Ir7rrDeHIEipK0Yf",
+  "name": "RAG Soc Assistant project",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        -416
+      ],
+      "id": "2f2e8eec-1656-4f5e-b132-2c883601d183",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "1b_V-stO-zHGkXGD8oX7G7BsJUxLX3dgsIlDNvFFyqUE",
+          "mode": "list",
+          "cachedResultName": "IR RAG Playbook project n8n",
+          "cachedResultUrl": "https://docs.google.com/document/d/1b_V-stO-zHGkXGD8oX7G7BsJUxLX3dgsIlDNvFFyqUE/edit?usp=drivesdk"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -432,
+        -416
+      ],
+      "id": "288b91cd-df2c-4dca-9c8c-f8af5c4aeef9",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0jcKbGN26ZzeGtFN",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -208
+      ],
+      "id": "e930bd47-4ef4-4f07-a475-a8ad2e37939a",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ulG7Bdyce4ogcdNv",
+          "name": "Google Gemini account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "textSplittingMode": "custom",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        32,
+        -208
+      ],
+      "id": "f489a952-9c97-4899-82de-5df5d503d0fd",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 500,
+        "chunkOverlap": 50,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        16,
+        16
+      ],
+      "id": "b4ba82b9-eb36-493d-802a-d1fc85ea9adb",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "value": "soc_playbook",
+          "mode": "list"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        -432
+      ],
+      "id": "4cc8ede9-411b-4fe1-957f-3ddc095bf1ff",
+      "name": "Simple Vector Store"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -784,
+        256
+      ],
+      "id": "4b395e4e-8aff-41c2-a4a5-21961c26c441",
+      "name": "When chat message received",
+      "webhookId": "79fb1d13-65e6-41d1-9e9d-00064c459cb2"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a Tier-1 SOC Assistant. Answer the analyst's security questions strictly using the retrieved SOC Incident Response Playbook tool. Always cite the exact severity level and containment steps from the playbook. If the answer is not in the playbook, clearly state: \"I cannot find guidance for this scenario in the current SOC playbook.\"\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -512,
+        256
+      ],
+      "id": "5d38a70a-b643-4695-a4e8-f96e2f0d8466",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -592,
+        496
+      ],
+      "id": "3c690f42-abae-44b8-a66a-e683954c5796",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ulG7Bdyce4ogcdNv",
+          "name": "Google Gemini account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -432,
+        496
+      ],
+      "id": "70c7a3f0-9ab0-45e7-af75-f04a33db456c",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Searches the internal SOC Incident Response Playbook for containment, verification, and escalation procedures.",
+        "memoryKey": {
+          "__rl": true,
+          "value": "soc_playbook",
+          "mode": "list",
+          "cachedResultName": "soc_playbook"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        -112,
+        512
+      ],
+      "id": "410711a8-5956-4acf-8c9d-f3f4eeb866f2",
+      "name": "Simple Vector Store1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        720
+      ],
+      "id": "ff9994e6-a9c8-40b5-857d-295535066df6",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ulG7Bdyce4ogcdNv",
+          "name": "Google Gemini account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Simple Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Simple Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "engineType": "v1"
+  },
+  "tags": [],
+  "versionId": "a5efd5d2-9a70-424b-b2dc-a895cbb4d2cd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a19456ae2edc1cc683a800f2dc6d9c6e2bb631a93e6b096f279bd57874ca8160"
+  },
+  "nodeGroups": []
+}
